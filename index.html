@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FATCH — عبد المنعم | Full-Stack Architecture & Code Hub</title>
+  <meta name="description" content="FATCH by Abdelmonem — Full-stack Architecture, Tools & Code Hub." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. SWISS KINETIC DESIGN TOKENS (COBALT + CARBON + GALLERY WHITE)
+       ========================================================================== */
+    :root {
+      --bg: #FAFAFB;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F3F7;
+      --ink: #0D0E12;
+      --ink-2: #4B505E;
+      --ink-3: #868C9B;
+
+      --cobalt: #0047FF;
+      --cobalt-hover: #0039CC;
+      --cobalt-soft: rgba(0, 71, 255, 0.08);
+      --cobalt-tint: #EEF3FF;
+      --signal: #FF3B1D;
+      --wa-green: #16A34A;
+
+      --border: #E2E5EC;
+      --border-strong: #C5CBD8;
+
+      --wave-stroke: rgba(0, 71, 255, 0.16);
+      --wave-accent: rgba(13, 14, 18, 0.08);
+
+      --rail-w: 72px;
+      --topbar-h: 64px;
+
+      --font-ar: 'Cairo', system-ui, sans-serif;
+      --font-en: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-float: 0 28px 65px -24px rgba(13, 14, 18, 0.22);
+    }
+
+    [data-theme="dark"] {
+      --bg: #07080B;
+      --surface: #0E1016;
+      --surface-alt: #161922;
+      --ink: #F4F6FA;
+      --ink-2: #9BA2B4;
+      --ink-3: #636B7E;
+
+      --cobalt: #3B7BFF;
+      --cobalt-hover: #5A91FF;
+      --cobalt-soft: rgba(59, 123, 255, 0.15);
+      --cobalt-tint: rgba(59, 123, 255, 0.12);
+      --signal: #FF5238;
+      --wa-green: #22C55E;
+
+      --border: #1E222E;
+      --border-strong: #2F3647;
+
+      --wave-stroke: rgba(59, 123, 255, 0.26);
+      --wave-accent: rgba(244, 246, 250, 0.08);
+
+      --shadow-float: 0 32px 75px -22px rgba(0, 0, 0, 0.85);
+    }
+
+    /* ==========================================================================
+       2. RESET & ARCHITECTURAL SHELL
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 24px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ar);
+      line-height: 1.65;
+      overflow-x: clip;
+      padding-inline-start: var(--rail-w);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+    }
+
+    html[lang="en"] body { font-family: var(--font-en); }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { background: none; border: none; cursor: pointer; }
+    svg { display: block; }
+    .mono { font-family: var(--font-mono); }
+    [dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+    /* ==========================================================================
+       3. FIXED ARCHITECTURAL SIDE RAIL (DESKTOP) -> TOP BAR (MOBILE)
+       ========================================================================== */
+    .side-rail {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: var(--rail-w);
+      z-index: 150;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 1.15rem;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .rail-brand {
+      width: 44px;
+      height: 44px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      letter-spacing: -0.04em;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .rail-brand:hover { transform: scale(1.06) rotate(-4deg); }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .rail-link {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-3);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rail-link:hover, .rail-link.active {
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+    }
+
+    .rail-link .rail-tip {
+      position: absolute;
+      inset-inline-start: calc(100% + 12px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    [dir="rtl"] .rail-link .rail-tip { transform: translateX(6px); }
+
+    .rail-link:hover .rail-tip { opacity: 1; transform: translateX(0); }
+
+    .rail-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .rail-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rail-btn:hover { border-color: var(--cobalt); color: var(--cobalt); }
+
+    .rail-menu-btn { display: none; }
+
+    /* Mobile Slide Menu */
+    .mobile-drawer {
+      position: fixed;
+      top: var(--topbar-h);
+      inset-inline: 0;
+      z-index: 140;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      transform: translateY(-120%);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s var(--ease);
+    }
+
+    .mobile-drawer.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .mobile-drawer a { padding: 0.75rem 0.9rem; border-radius: 8px; font-weight: 700; }
+    .mobile-drawer a:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+
+    /* ==========================================================================
+       4. TOP STATUS BAR & HERO WITH 3D WAVE CANVAS + 3D SPATIAL DECK
+       ========================================================================== */
+    .status-bar {
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface);
+      font-size: 0.82rem;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+    }
+
+    .brand-tag {
+      font-family: var(--font-en);
+      letter-spacing: 0.14em;
+      font-weight: 800;
+    }
+
+    .status-divider { color: var(--border-strong); }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+
+    .signal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--signal);
+      box-shadow: 0 0 0 4px rgba(255, 59, 29, 0.18);
+    }
+
+    .top-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.95rem;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.8rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .top-wa-btn:hover { background: var(--cobalt); color: #FFFFFF; }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 60px);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      overflow: hidden;
+    }
+
+    #waveCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-main {
+      position: relative;
+      z-index: 2;
+      padding: clamp(2.5rem, 5vw, 5rem) clamp(1.5rem, 4.5vw, 4rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-inline-end: 1px solid var(--border);
+      background: linear-gradient(180deg, transparent 0%, var(--bg) 140%);
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: fit-content;
+      padding: 0.32rem 0.8rem;
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title .cobalt-word { color: var(--cobalt); }
+
+    .hero-desc {
+      font-size: clamp(1rem, 1.25vw, 1.14rem);
+      color: var(--ink-2);
+      max-width: 560px;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 3rem;
+    }
+
+    .btn-cobalt {
+      height: 52px;
+      padding-inline: 1.7rem;
+      border-radius: 10px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: transform 0.25s var(--ease), background-color 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-cobalt:hover {
+      background: var(--cobalt-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px -10px rgba(0, 71, 255, 0.45);
+    }
+
+    .btn-wire {
+      height: 52px;
+      padding-inline: 1.55rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: border-color 0.2s ease, transform 0.25s var(--ease);
+    }
+
+    .btn-wire:hover { border-color: var(--cobalt); transform: translateY(-2px); }
+
+    /* Hero Bottom Stats Grid */
+    .hero-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      gap: 1rem;
+    }
+
+    .spec-num {
+      font-family: var(--font-en);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .spec-lbl {
+      font-size: 0.8rem;
+      color: var(--ink-3);
+      font-weight: 600;
+      margin-top: 0.2rem;
+    }
+
+    /* ==========================================================================
+       5. HERO RIGHT COLUMN: INTERACTIVE 3D SPATIAL DECK
+       ========================================================================== */
+    .hero-deck-col {
+      position: relative;
+      z-index: 2;
+      padding: clamp(2rem, 4vw, 3.5rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .deck-viewport {
+      width: min(390px, 100%);
+      height: 360px;
+      perspective: 1150px;
+      position: relative;
+    }
+
+    .deck-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+    }
+
+    .deck-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 1.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.65s var(--ease), opacity 0.55s ease, border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* 3D Stack Depth States */
+    .deck-card[data-pos="0"] {
+      transform: translate3d(0, 0, 55px) rotateY(0deg);
+      opacity: 1;
+      z-index: 3;
+      border-color: var(--cobalt);
+    }
+
+    .deck-card[data-pos="1"] {
+      transform: translate3d(26px, 24px, -20px) rotateY(-8deg) scale(0.95);
+      opacity: 0.78;
+      z-index: 2;
+    }
+
+    [dir="rtl"] .deck-card[data-pos="1"] {
+      transform: translate3d(-26px, 24px, -20px) rotateY(8deg) scale(0.95);
+    }
+
+    .deck-card[data-pos="2"] {
+      transform: translate3d(52px, 48px, -95px) rotateY(-14deg) scale(0.9);
+      opacity: 0.45;
+      z-index: 1;
+    }
+
+    [dir="rtl"] .deck-card[data-pos="2"] {
+      transform: translate3d(-52px, 48px, -95px) rotateY(14deg) scale(0.9);
+    }
+
+    .deck-card.cobalt-card {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .deck-card.carbon-card {
+      background: #0D0E12;
+      color: #F4F6FA;
+      border-color: #252A38;
+    }
+
+    .deck-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.8;
+    }
+
+    .deck-card-badge {
+      padding: 0.22rem 0.62rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .deck-card:not(.cobalt-card):not(.carbon-card) .deck-card-badge {
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+    }
+
+    .deck-card-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.6rem;
+    }
+
+    .deck-card-desc {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      line-height: 1.65;
+    }
+
+    .deck-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .deck-arrow {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .deck-arrow:hover {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border-color: var(--cobalt);
+    }
+
+    .deck-dots { display: flex; gap: 0.4rem; }
+    .deck-dots span {
+      width: 24px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      transition: background-color 0.25s ease, width 0.25s ease;
+    }
+    .deck-dots span.active { background: var(--cobalt); width: 38px; }
+
+    /* ==========================================================================
+       6. SHARED SWISS SECTION HEADING BAND
+       ========================================================================== */
+    .section-band {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .band-header {
+      padding: clamp(2.5rem, 4.5vw, 4rem) clamp(1.5rem, 4.5vw, 4rem);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      background: var(--surface);
+    }
+
+    .band-index {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cobalt);
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .band-title {
+      font-size: clamp(1.85rem, 3.6vw, 2.9rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .band-sub {
+      max-width: 420px;
+      color: var(--ink-2);
+      font-size: 0.96rem;
+    }
+
+    /* ==========================================================================
+       7. PROJECTS — SWISS 3-COLUMN HAIRLINE GRID + 3D DUAL-DEVICE PARALLAX
+       ========================================================================== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .proj-cell {
+      border-inline-end: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.3s ease;
+    }
+
+    .proj-cell:last-child { border-inline-end: none; }
+    .proj-cell:hover { background: var(--surface); }
+
+    /* 3D Dual-Device Preview Stage */
+    .device-stage {
+      height: 280px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      overflow: hidden;
+      perspective: 900px;
+    }
+
+    .stage-english { background: linear-gradient(135deg, #EEF3FF 0%, #DCE7FF 100%); }
+    [data-theme="dark"] .stage-english { background: linear-gradient(135deg, #0E172E 0%, #132247 100%); }
+
+    .stage-november { background: linear-gradient(135deg, #16181E 0%, #241914 100%); }
+
+    .stage-upcoming {
+      background:
+        repeating-linear-gradient(-45deg, var(--surface-alt), var(--surface-alt) 12px, var(--bg) 12px, var(--bg) 24px);
+    }
+
+    .device-3d-group {
+      position: relative;
+      width: 260px;
+      height: 170px;
+      transform-style: preserve-3d;
+      transform: rotateX(12deg) rotateY(-12deg);
+      transition: transform 0.55s var(--ease);
+    }
+
+    .proj-cell:hover .device-3d-group {
+      transform: rotateX(2deg) rotateY(-2deg) scale(1.04);
+    }
+
+    .browser-win {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 22px 45px -16px rgba(0, 0, 0, 0.32);
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateZ(10px);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .stage-november .browser-win {
+      background: #111318;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #F4F6FA;
+    }
+
+    .win-dots { display: flex; gap: 5px; margin-bottom: 0.6rem; }
+    .win-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+    .win-dots span:first-child { background: var(--signal); }
+
+    .win-title { font-family: var(--font-en); font-size: 0.92rem; font-weight: 700; line-height: 1.25; }
+    .win-sub { font-size: 0.7rem; opacity: 0.7; margin-top: 0.25rem; }
+
+    .win-bars { display: flex; gap: 0.35rem; margin-top: 0.7rem; }
+    .win-bars span {
+      height: 22px;
+      flex: 1;
+      border-radius: 5px;
+      background: var(--cobalt-tint);
+    }
+    .stage-november .win-bars span { background: rgba(255, 255, 255, 0.08); }
+    .win-bars span:first-child { background: var(--cobalt); }
+    .stage-november .win-bars span:first-child { background: var(--signal); }
+
+    /* Floating 3D Phone Layer in Front */
+    .phone-float {
+      position: absolute;
+      width: 78px;
+      height: 118px;
+      right: -18px;
+      bottom: -16px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: var(--bg);
+      border: 2px solid var(--surface);
+      padding: 0.55rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 22px 35px -10px rgba(0, 0, 0, 0.45);
+      transform: translateZ(48px);
+      transition: transform 0.55s var(--ease);
+      direction: ltr;
+    }
+
+    .proj-cell:hover .phone-float { transform: translateZ(72px) translateY(-6px); }
+
+    .phone-pill { width: 22px; height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.35); margin-inline: auto; }
+    .phone-mini-title { font-family: var(--font-mono); font-size: 0.56rem; font-weight: 600; line-height: 1.3; }
+    .phone-mini-btn { height: 14px; border-radius: 4px; background: var(--cobalt); }
+    .stage-november .phone-mini-btn { background: var(--signal); }
+
+    /* Upcoming Blueprint Cube */
+    .blueprint-box {
+      width: 230px;
+      padding: 1.25rem;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1.5px dashed var(--cobalt);
+      text-align: center;
+      box-shadow: var(--shadow-float);
+      transform: rotate(-3deg);
+      transition: transform 0.45s var(--ease);
+    }
+
+    .proj-cell:hover .blueprint-box { transform: rotate(0deg) scale(1.04); }
+
+    .bp-pct {
+      font-family: var(--font-en);
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--cobalt);
+      line-height: 1;
+      margin-block: 0.35rem;
+    }
+
+    .bp-track {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      margin-top: 0.7rem;
+    }
+
+    .bp-track span { display: block; height: 100%; background: var(--cobalt); }
+
+    /* Project Cell Body */
+    .proj-body {
+      padding: 1.85rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 1.4rem;
+    }
+
+    .proj-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-3);
+      margin-bottom: 0.75rem;
+    }
+
+    .proj-pill {
+      padding: 0.18rem 0.58rem;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+    }
+
+    .proj-pill.soon {
+      background: rgba(255, 59, 29, 0.12);
+      color: var(--signal);
+    }
+
+    .proj-name { font-size: 1.28rem; font-weight: 800; line-height: 1.3; margin-bottom: 0.55rem; }
+    .proj-desc { font-size: 0.9rem; color: var(--ink-2); }
+
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.1rem; }
+    .proj-tags span {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.22rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--ink-2);
+    }
+
+    .proj-foot {
+      display: flex;
+      gap: 0.55rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-mini {
+      flex: 1;
+      height: 40px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-mini.fill { background: var(--ink); color: var(--bg); }
+    .btn-mini.fill:hover { background: var(--cobalt); color: #FFFFFF; }
+    .btn-mini.ghost { border: 1px solid var(--border-strong); }
+    .btn-mini.ghost:hover { border-color: var(--cobalt); color: var(--cobalt); }
+
+    /* ==========================================================================
+       8. SERVICES — KINETIC COBALT FLIP-COLOR SWISS GRID
+       ========================================================================== */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .srv-tile {
+      padding: 2.25rem 1.85rem;
+      border-inline-end: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+      transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+    }
+
+    .srv-tile:last-child { border-inline-end: none; }
+
+    .srv-tile:hover {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .srv-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--cobalt);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+
+    .srv-tile:hover .srv-num { color: rgba(255, 255, 255, 0.85); }
+
+    .srv-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.65rem; }
+    .srv-desc { font-size: 0.9rem; color: var(--ink-2); transition: color 0.3s ease; }
+    .srv-tile:hover .srv-desc { color: rgba(255, 255, 255, 0.88); }
+
+    .srv-foot {
+      margin-top: 1.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      transition: all 0.3s ease;
+    }
+
+    .srv-tile:hover .srv-foot {
+      border-top-color: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       9. ARCHITECTURE 3D FLIP-CARDS (180° Y-ROTATION ON HOVER / TAP)
+       ========================================================================== */
+    .flip-section-body {
+      padding: clamp(2rem, 4.5vw, 4rem);
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .flip-card {
+      height: 270px;
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s var(--ease);
+    }
+
+    .flip-card:hover .flip-inner,
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 1.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+    }
+
+    .flip-front {
+      background: var(--surface);
+    }
+
+    .flip-back {
+      background: #0D0E12;
+      color: #F4F6FA;
+      border-color: var(--cobalt);
+      transform: rotateY(180deg);
+    }
+
+    .flip-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+      display: grid;
+      place-items: center;
+    }
+
+    .flip-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .back-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .back-pills span {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(59, 123, 255, 0.18);
+      border: 1px solid rgba(59, 123, 255, 0.38);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       10. CONTACT — BOLD COBALT SPLIT PANEL + WHATSAPP DIRECT BUILDER
+       ========================================================================== */
+    .contact-split {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+    }
+
+    .contact-cobalt-pane {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      padding: clamp(2.5rem, 5vw, 4.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2.5rem;
+    }
+
+    .contact-big {
+      font-size: clamp(2rem, 3.8vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 1rem;
+    }
+
+    .contact-cobalt-pane p {
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 1rem;
+      max-width: 420px;
+    }
+
+    .wa-direct-card {
+      padding: 1.25rem 1.4rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: background-color 0.2s ease, transform 0.25s var(--ease);
+    }
+
+    .wa-direct-card:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+
+    .contact-form-pane {
+      background: var(--surface);
+      padding: clamp(2.25rem, 5vw, 4.25rem);
+    }
+
+    .f-group { margin-bottom: 1.35rem; }
+    .f-label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.55rem; }
+
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .choice-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      transition: all 0.2s ease;
+    }
+
+    .choice-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .f-input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 0.94rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .f-input:focus {
+      outline: none;
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px var(--cobalt-soft);
+    }
+
+    textarea.f-input { min-height: 105px; resize: vertical; }
+
+    .btn-wa-send {
+      width: 100%;
+      height: 54px;
+      border-radius: 10px;
+      background: var(--wa-green);
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      transition: transform 0.25s var(--ease), filter 0.2s ease;
+    }
+
+    .btn-wa-send:hover { filter: brightness(1.06); transform: translateY(-2px); }
+
+    /* ==========================================================================
+       11. FOOTER, SLIDE-OVER DRAWER & TOAST
+       ========================================================================== */
+    footer {
+      padding: 2rem clamp(1.5rem, 4.5vw, 4rem);
+      background: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.86rem;
+      color: var(--ink-2);
+    }
+
+    /* Slide-Over Side Drawer (Instead of Centered Modal) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: rgba(7, 8, 11, 0.55);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-end: 0;
+      z-index: 270;
+      width: min(520px, 100%);
+      background: var(--surface);
+      border-inline-start: 1px solid var(--border);
+      padding: 2.25rem;
+      overflow-y: auto;
+      transform: translateX(105%);
+      transition: transform 0.42s var(--ease);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    [dir="rtl"] .side-drawer { transform: translateX(-105%); }
+    .side-drawer.open { transform: translateX(0); }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+    }
+
+    .drawer-close:hover { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
+
+    .drawer-points {
+      margin-block: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .drawer-point {
+      padding: 1rem;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .drawer-point h4 { font-family: var(--font-mono); font-size: 0.74rem; color: var(--cobalt); margin-bottom: 0.35rem; }
+    .drawer-point p { font-size: 0.9rem; color: var(--ink-2); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      inset-inline-end: 24px;
+      z-index: 300;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transform: translateY(140%);
+      opacity: 0;
+      transition: all 0.32s var(--ease);
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ==========================================================================
+       12. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .hero, .projects-grid, .contact-split { grid-template-columns: 1fr; }
+      .hero-main { border-inline-end: none; border-bottom: 1px solid var(--border); }
+      .proj-cell { border-inline-end: none; border-bottom: 1px solid var(--border); }
+      .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .srv-tile { border-bottom: 1px solid var(--border); }
+      .flip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 900px) {
+      body { padding-inline-start: 0; padding-top: var(--topbar-h); }
+
+      .side-rail {
+        top: 0;
+        bottom: auto;
+        inset-inline: 0;
+        width: 100%;
+        height: var(--topbar-h);
+        flex-direction: row;
+        padding-block: 0;
+        padding-inline: 1rem;
+        border-inline-end: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .rail-nav { display: none; }
+      .rail-controls { flex-direction: row; }
+      .rail-menu-btn { display: grid; }
+      .status-bar { display: none; }
+      .hero { min-height: auto; }
+    }
+
+    @media (max-width: 640px) {
+      .services-grid, .flip-grid, .f-row { grid-template-columns: 1fr; }
+      .srv-tile { border-inline-end: none; }
+      .deck-viewport { height: 320px; }
+      .hero-specs { gap: 0.65rem; }
+      .spec-num { font-size: 1.35rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= ARCHITECTURAL SIDE RAIL ================= -->
+  <aside class="side-rail" aria-label="Primary Navigation">
+    <a href="#top" class="rail-brand" aria-label="FATCH Home">F/</a>
+
+    <nav class="rail-nav" id="railNav">
+      <a href="#top" class="rail-link active" data-nav="top" aria-label="Home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span class="rail-tip" data-i18n="nav.home">الرئيسية</span>
+      </a>
+      <a href="#work" class="rail-link" data-nav="work" aria-label="Projects">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="rail-tip" data-i18n="nav.work">الأعمال</span>
+      </a>
+      <a href="#services" class="rail-link" data-nav="services" aria-label="Services">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span class="rail-tip" data-i18n="nav.services">الخدمات</span>
+      </a>
+      <a href="#stack" class="rail-link" data-nav="stack" aria-label="Architecture">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span class="rail-tip" data-i18n="nav.stack">منظومة FATCH</span>
+      </a>
+      <a href="#contact" class="rail-link" data-nav="contact" aria-label="Contact">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span class="rail-tip" data-i18n="nav.contact">واتساب</span>
+      </a>
+    </nav>
+
+    <div class="rail-controls">
+      <button class="rail-btn" id="langBtn" aria-label="Switch Language">EN</button>
+      <button class="rail-btn" id="themeBtn" aria-label="Toggle Theme">
+        <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button class="rail-btn rail-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer -->
+  <nav class="mobile-drawer" id="mobileDrawer">
+    <a href="#top" data-i18n="nav.home">الرئيسية</a>
+    <a href="#work" data-i18n="nav.work">الأعمال</a>
+    <a href="#services" data-i18n="nav.services">الخدمات</a>
+    <a href="#stack" data-i18n="nav.stack">منظومة FATCH</a>
+    <a href="#contact" data-i18n="nav.contact">واتساب</a>
+  </nav>
+
+  <!-- ================= TOP ARCHITECTURAL STATUS BAR ================= -->
+  <div class="status-bar" id="top">
+    <div class="status-left">
+      <span class="brand-tag">FATCH</span>
+      <span class="status-divider">/</span>
+      <span data-i18n="brand.full">عبد المنعم — مركز أدوات وبنية البرمجة المتكاملة</span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:1.15rem;">
+      <span class="live-badge">
+        <span class="signal-dot"></span>
+        <span data-i18n="hero.avail">متاح لاستقبال مشاريع جديدة</span>
+      </span>
+      <a href="#contact" class="top-wa-btn" data-i18n="hero.quickWa">تواصل عبر واتساب</a>
+    </div>
+  </div>
+
+  <!-- ================= HERO SECTION ================= -->
+  <main>
+    <section class="hero">
+      <canvas id="waveCanvas" aria-hidden="true"></canvas>
+
+      <!-- Left: Bold Swiss Typography -->
+      <div class="hero-main">
+        <div>
+          <div class="hero-kicker">FATCH // FULL-STACK ARCHITECTURE &amp; 3D UI</div>
+
+          <h1 class="hero-title">
+            <span data-i18n="hero.t1">أبني مواقع ومنصات</span><br />
+            <span class="cobalt-word" data-i18n="hero.t2">بمعيار هندسي</span><br />
+            <span data-i18n="hero.t3">وتجربة 3D حقيقية.</span>
+          </h1>
+
+          <p class="hero-desc" data-i18n="hero.desc">
+            أنا <strong>عبد المنعم</strong>، مؤسس <strong>FATCH</strong>. أُصمّم وأطوّر تجارب ويب سريعة وثنائية اللغة تجمع بين قوة البرمجة المتكاملة ووضوح التصميم السويسري الحديث.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#contact" class="btn-cobalt">
+              <span data-i18n="hero.cta1">ابدأ مشروعك عبر واتساب</span>
+              <svg class="flip-rtl" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </a>
+            <a href="#work" class="btn-wire" data-i18n="hero.cta2">تصفح المشاريع (3)</a>
+          </div>
+        </div>
+
+        <div class="hero-specs">
+          <div>
+            <div class="spec-num">02 + 01</div>
+            <div class="spec-lbl" data-i18n="hero.s1">مشاريع جاهزة وقادمة</div>
+          </div>
+          <div>
+            <div class="spec-num">AR / EN</div>
+            <div class="spec-lbl" data-i18n="hero.s2">دعم كامل وثنائي اللغة</div>
+          </div>
+          <div>
+            <div class="spec-num">100%</div>
+            <div class="spec-lbl" data-i18n="hero.s3">كود نظيف وأداء فوري</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Interactive 3D Spatial Card Deck -->
+      <div class="hero-deck-col">
+        <div class="deck-viewport" id="deckViewport">
+          <div class="deck-stage" id="deckStage"></div>
+        </div>
+
+        <div class="deck-controls">
+          <button type="button" class="deck-arrow" id="deckPrev" aria-label="Previous Card">
+            <svg class="flip-rtl" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+          </button>
+          <div class="deck-dots" id="deckDots"></div>
+          <button type="button" class="deck-arrow" id="deckNext" aria-label="Next Card">
+            <svg class="flip-rtl" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 01. PROJECTS GALLERY ================= -->
+    <section class="section-band" id="work">
+      <div class="band-header">
+        <div>
+          <span class="band-index">01 // SELECTED PROJECTS</span>
+          <h2 class="band-title" data-i18n="work.title">معرض الأعمال والمشاريع</h2>
+        </div>
+        <p class="band-sub" data-i18n="work.sub">
+          مشروعان جاهزان للعرض المباشر مع معاينات تفاعلية ثلاثية الأبعاد، ومشروع ثالث قيد البناء حالياً.
+        </p>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid"></div>
+    </section>
+
+    <!-- ================= 02. KINETIC SERVICES GRID ================= -->
+    <section class="section-band" id="services">
+      <div class="band-header">
+        <div>
+          <span class="band-index">02 // SERVICES &amp; PROCESS</span>
+          <h2 class="band-title" data-i18n="services.title">الخدمات وخطوات التنفيذ</h2>
+        </div>
+        <p class="band-sub" data-i18n="services.sub">
+          منهجية واضحة تضمن تسليم منتج رقمي جاهز للعمل ويخدم هدفك التجاري أو التعليمي بدقة.
+        </p>
+      </div>
+
+      <div class="services-grid" id="servicesGrid"></div>
+    </section>
+
+    <!-- ================= 03. FATCH 3D FLIP-CARDS ARCHITECTURE ================= -->
+    <section class="section-band" id="stack">
+      <div class="band-header">
+        <div>
+          <span class="band-index">03 // FATCH ARCHITECTURE</span>
+          <h2 class="band-title" data-i18n="stack.title">ركائز وتقنيات FATCH</h2>
+        </div>
+        <p class="band-sub" data-i18n="stack.sub">
+          مرّر المؤشر أو اضغط على أي بطاقة لتنقلب بزاوية 180° وتكشف التقنيات والأدوات المستخدمة.
+        </p>
+      </div>
+
+      <div class="flip-section-body">
+        <div class="flip-grid" id="flipGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= 04. COBALT SPLIT WHATSAPP CONTACT ================= -->
+    <section class="section-band" id="contact">
+      <div class="contact-split">
+        <div class="contact-cobalt-pane">
+          <div>
+            <span class="mono" style="font-size:0.78rem;opacity:0.8;display:block;margin-bottom:1rem;">04 // DIRECT CONVERSATION</span>
+            <h2 class="contact-big" data-i18n="contact.title">جاهز لإطلاق مشروعك القادم؟</h2>
+            <p data-i18n="contact.desc">
+              املأ النموذج السريع بجانب هذا القسم، وسيقوم الموقع بتجهيز رسالة مرتبة وإرسالك مباشرة إلى محادثة واتساب دون تعقيد.
+            </p>
+          </div>
+
+          <a href="#" id="directWaCard" target="_blank" rel="noopener" class="wa-direct-card">
+            <div>
+              <div style="font-size:0.78rem;opacity:0.8;" data-i18n="contact.waSub">محادثة فورية ومباشرة</div>
+              <div style="font-size:1.08rem;font-weight:800;">WhatsApp — FATCH</div>
+            </div>
+            <svg class="flip-rtl" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <form class="contact-form-pane" id="waForm">
+          <div class="f-group">
+            <span class="f-label" data-i18n="form.typeLabel">اختر نوع المشروع</span>
+            <div class="choice-grid" id="typeChoices"></div>
+          </div>
+
+          <div class="f-row">
+            <div class="f-group">
+              <label class="f-label" for="cName" data-i18n="form.nameLabel">الاسم الكامل</label>
+              <input type="text" id="cName" class="f-input" required data-i18n-placeholder="form.namePh" placeholder="مثال: أمين بوعلام" />
+            </div>
+            <div class="f-group">
+              <label class="f-label" for="cTime" data-i18n="form.timeLabel">الموعد أو الميزانية (اختياري)</label>
+              <input type="text" id="cTime" class="f-input" data-i18n-placeholder="form.timePh" placeholder="مثال: خلال أسبوعين" />
+            </div>
+          </div>
+
+          <div class="f-group">
+            <label class="f-label" for="cDetails" data-i18n="form.detailsLabel">تفاصيل المشروع</label>
+            <textarea id="cDetails" class="f-input" required data-i18n-placeholder="form.detailsPh" placeholder="اكتب فكرتك باختصار وأهم المزايا المطلوبة..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-wa-send">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span data-i18n="form.submit">إرسال الطلب عبر واتساب</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div><strong>FATCH</strong> — Full-stack Architecture, Tools &amp; Code Hub</div>
+    <div data-i18n="footer.copy"></div>
+  </footer>
+
+  <!-- ================= SLIDE-OVER PROJECT DRAWER ================= -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="side-drawer" id="sideDrawer" role="dialog" aria-modal="true" aria-label="Project Details">
+    <div>
+      <div class="drawer-top">
+        <span class="mono" style="font-size:0.78rem;color:var(--cobalt);font-weight:700;" id="drawerCode">FATCH // CASE</span>
+        <button class="drawer-close" id="drawerClose" aria-label="Close">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="drawerContent" style="margin-top:1.5rem;"></div>
+    </div>
+    <div id="drawerFooter"></div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT — CONFIG, 3D TOPOGRAPHIC WAVE, 3D SPATIAL DECK, BILINGUAL
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. الإعدادات المركزية — عدّل رقم الواتساب وروابط مشاريعك من هنا فقط
+       ======================================================================== */
+    const SITE_CONFIG = {
+      // رقم واتساب بالصيغة الدولية بدون + أو مسافات (مثال للجزائر: 213550123456)
+      whatsappNumber: "213560267101",
+
+      projects: {
+        englishPlatform: { liveUrl: "#" },
+        novemberFirst: { liveUrl: "#" },
+        upcomingProgress: 75
+      }
+    };
+
+    /* ========================================================================
+       2. القاموس الثنائي الكامل (AR / EN)
+       ======================================================================== */
+    const DATA = {
+      ar: {
+        brand: { full: "عبد المنعم — مركز أدوات وبنية البرمجة المتكاملة" },
+        nav: { home: "الرئيسية", work: "الأعمال", services: "الخدمات", stack: "منظومة FATCH", contact: "واتساب" },
+        hero: {
+          avail: "متاح لاستقبال مشاريع جديدة",
+          quickWa: "تواصل عبر واتساب",
+          t1: "أبني مواقع ومنصات",
+          t2: "بمعيار هندسي",
+          t3: "وتجربة 3D حقيقية.",
+          desc: "أنا <strong>عبد المنعم</strong>، مؤسس <strong>FATCH</strong>. أُصمّم وأطوّر تجارب ويب سريعة وثنائية اللغة تجمع بين قوة البرمجة المتكاملة ووضوح التصميم السويسري الحديث.",
+          cta1: "ابدأ مشروعك عبر واتساب",
+          cta2: "تصفح المشاريع (3)",
+          s1: "مشاريع جاهزة وقادمة",
+          s2: "دعم كامل وثنائي اللغة",
+          s3: "كود نظيف وأداء فوري",
+          deck: [
+            {
+              style: "cobalt-card",
+              code: "01 / PROJECT",
+              badge: "جاهز",
+              title: "منصة اللغة الإنجليزية للثانوية",
+              desc: "واجهة تعليمية سريعة ومنظمة لتلاميذ التعليم الثانوي مع دروس وتمارين تفاعلية مريحة للقراءة.",
+              footLeft: "HTML • CSS • JS",
+              footRight: "اضغط للتالي ↻"
+            },
+            {
+              style: "carbon-card",
+              code: "02 / PROJECT",
+              badge: "جاهز",
+              title: "تخليد ذكرى أول نوفمبر",
+              desc: "تجربة بصرية وتوثيقية تسرد محطات الثورة التحريرية 1954 بأسلوب تاريخي وقور ومعاصر.",
+              footLeft: "STORYTELLING UI",
+              footRight: "اضغط للتالي ↻"
+            },
+            {
+              style: "",
+              code: "03 / UPCOMING",
+              badge: "قريباً",
+              title: "المشروع الثالث — قيد البناء",
+              desc: "بناء جديد قيد التطوير داخل مختبر FATCH يركز على السرعة الفائقة وهندسة الواجهات الحديثة.",
+              footLeft: "FULL-STACK LAB",
+              footRight: "اضغط للتالي ↻"
+            }
+          ]
+        },
+        work: {
+          title: "معرض الأعمال والمشاريع",
+          sub: "مشروعان جاهزان للعرض المباشر مع معاينات تفاعلية ثلاثية الأبعاد، ومشروع ثالث قيد البناء حالياً.",
+          statusDone: "مكتمل",
+          statusSoon: "قيد التطوير",
+          btnDetails: "التفاصيل",
+          btnLive: "معاينة",
+          btnAsk: "اسأل عبر واتساب",
+          btnSimilar: "اطلب مشروعاً مشابهاً عبر واتساب",
+          noUrl: "رابط المعاينة سيُضاف قريباً — يمكنك طلب عرض مباشر عبر واتساب.",
+          challengeTitle: "التحدي",
+          solutionTitle: "الحل الهندسي",
+          items: [
+            {
+              id: "englishPlatform",
+              code: "PRJ-01",
+              stageClass: "stage-english",
+              winTitle: "High School English Hub",
+              winSub: "Units • Vocabulary • Exam Prep",
+              phoneText: "EDU\nMOBILE",
+              title: "منصة اللغة الإنجليزية للطور الثانوي",
+              desc: "منصة تعليمية تفاعلية مخصصة لطلاب الثانوية، تنظّم الوحدات والدروس والمفردات بواجهة خفيفة وسريعة على الهاتف والحاسوب.",
+              challenge: "صعوبة تصفح مراجع المراجعة التقليدية على الهواتف وتشتت الدروس في ملفات متفرقة.",
+              solution: "بناء موقع سريع التحميل بتصنيف واضح للوحدات والتمارين مع تباين مريح للقراءة الطويلة.",
+              tags: ["HTML5", "CSS3", "JavaScript", "EdTech"]
+            },
+            {
+              id: "novemberFirst",
+              code: "PRJ-02",
+              stageClass: "stage-november",
+              winTitle: "1st November 1954",
+              winSub: "Visual Heritage & Timeline",
+              phoneText: "1954\nARCHIVE",
+              title: "موقع تخليد ذكرى أول نوفمبر",
+              desc: "موقع توثيقي تفاعلي يخلّد ذكرى اندلاع الثورة التحريرية في أول نوفمبر 1954 عبر خط زمني بصري وسرد تاريخي مرتب.",
+              challenge: "تقديم الذاكرة التاريخية بأسلوب بصري جذاب ومواكب للعصر مع الحفاظ على وقار المناسبة.",
+              solution: "تصميم تجربة سردية منظمة بحركات انتقال متزنة وواجهة متجاوبة تبرز المحطات الرئيسية بوضوح.",
+              tags: ["HTML5", "CSS3 Motion", "Storytelling", "Responsive"]
+            }
+          ],
+          upcoming: {
+            code: "PRJ-03",
+            title: "المشروع الثالث — قيد الإنجاز",
+            desc: "نعمل حالياً على بناء مشروع جديد في مختبر FATCH يجمع بين البنية البرمجية المتكاملة وسرعة التفاعل. سيتم نشره فور اكتماله.",
+            bpLabel: "IN DEVELOPMENT",
+            tags: ["Full-Stack", "3D Motion", "Coming Soon"]
+          }
+        },
+        services: {
+          title: "الخدمات وخطوات التنفيذ",
+          sub: "منهجية واضحة تضمن تسليم منتج رقمي جاهز للعمل ويخدم هدفك التجاري أو التعليمي بدقة.",
+          items: [
+            { num: "01", title: "مواقع ومنصات متكاملة", desc: "تطوير مواقع تعريفية، منصات تعليمية، وتطبيقات ويب سريعة ومبنية بكود نظيف قابل للتوسع.", foot: "WEB & FULL-STACK" },
+            { num: "02", title: "واجهات 3D وتجربة مستخدم", desc: "تصميم هويات ويب غير مكررة مع حركات ثلاثية الأبعاد مدروسة ودعم أصيل للعربية والإنجليزية.", foot: "SWISS UI & 3D" },
+            { num: "03", title: "أدوات رقمية مخصصة", desc: "بناء لوحات تحكم عملية، نماذج ذكية، وربط مباشر مع واتساب لتسهيل استقبال وإدارة عملائك.", foot: "CUSTOM TOOLS" },
+            { num: "04", title: "تسليم سريع ودعم واضح", desc: "من التحليل والتخطيط حتى الإطلاق الفعلي على الإنترنت، مع سهولة كاملة في التعديل لاحقاً.", foot: "LAUNCH READY" }
+          ]
+        },
+        stack: {
+          title: "ركائز وتقنيات FATCH",
+          sub: "مرّر المؤشر أو اضغط على أي بطاقة لتنقلب بزاوية 180° وتكشف التقنيات والأدوات المستخدمة.",
+          flipHint: "اقلب البطاقة ↻",
+          backHint: "التقنيات المعتمدة",
+          cards: [
+            {
+              title: "الواجهات والحركة التفاعلية",
+              desc: "تطوير واجهات متجاوبة سريعة التحميل بحركات 3D سلسة وتبديل فوري بين العربية والإنجليزية.",
+              backTitle: "Frontend & Motion Stack",
+              pills: ["HTML5", "CSS3 3D", "JavaScript ES6+", "Canvas API", "React", "RTL / LTR"]
+            },
+            {
+              title: "البنية الخلفية والأنظمة",
+              desc: "هيكلة واجهات برمجية نظيفة وربط قواعد البيانات لضمان استقرار التطبيق وسرعة استجابته.",
+              backTitle: "Backend & Data Layer",
+              pills: ["Node.js", "Express", "REST APIs", "PostgreSQL", "Supabase", "Clean Code"]
+            },
+            {
+              title: "الأدوات والنشر والأتمتة",
+              desc: "تجهيز المشروع للنشر الاحترافي مع أدوات أتمتة وربط قنوات التواصل المباشر مع العملاء.",
+              backTitle: "Tools & Deployment",
+              pills: ["Git & GitHub", "VS Code", "WhatsApp API", "Vercel / Render", "Performance"]
+            }
+          ]
+        },
+        contact: {
+          title: "جاهز لإطلاق مشروعك القادم؟",
+          desc: "املأ النموذج السريع بجانب هذا القسم، وسيقوم الموقع بتجهيز رسالة مرتبة وإرسالك مباشرة إلى محادثة واتساب دون تعقيد.",
+          waSub: "محادثة فورية ومباشرة",
+          greeting: "مرحباً عبد المنعم، تواصلت معك عبر بورتفوليو FATCH وأرغب في مناقشة مشروع."
+        },
+        form: {
+          typeLabel: "اختر نوع المشروع",
+          types: ["موقع تعريفي / بورتفوليو", "منصة تعليمية", "تطبيق ويب متكامل", "أداة رقمية مخصصة"],
+          nameLabel: "الاسم الكامل",
+          namePh: "مثال: أمين بوعلام",
+          timeLabel: "الموعد أو الميزانية (اختياري)",
+          timePh: "مثال: خلال أسبوعين",
+          detailsLabel: "تفاصيل المشروع",
+          detailsPh: "اكتب فكرتك باختصار وأهم المزايا المطلوبة...",
+          submit: "إرسال الطلب عبر واتساب",
+          toast: "تم تجهيز الرسالة — جاري فتح واتساب..."
+        },
+        footer: { copy: "© {year} عبد المنعم — FATCH. جميع الحقوق محفوظة." }
+      },
+
+      en: {
+        brand: { full: "Abdelmonem — Full-Stack Architecture, Tools & Code Hub" },
+        nav: { home: "Home", work: "Projects", services: "Services", stack: "FATCH Stack", contact: "WhatsApp" },
+        hero: {
+          avail: "Available for new projects",
+          quickWa: "Chat on WhatsApp",
+          t1: "Engineering web",
+          t2: "systems with",
+          t3: "real 3D craft.",
+          desc: "I'm <strong>Abdelmonem</strong>, founder of <strong>FATCH</strong>. I design and build fast, bilingual websites and platforms uniting full-stack architecture with sharp Swiss-inspired design.",
+          cta1: "Start on WhatsApp",
+          cta2: "Explore Projects (3)",
+          s1: "Completed & upcoming builds",
+          s2: "Native bilingual support",
+          s3: "Clean zero-bloat speed",
+          deck: [
+            {
+              style: "cobalt-card",
+              code: "01 / PROJECT",
+              badge: "Ready",
+              title: "High School English Platform",
+              desc: "A fast, focused educational interface organizing lessons, vocabulary, and exercises for high schoolers.",
+              footLeft: "HTML • CSS • JS",
+              footRight: "Click for next ↻"
+            },
+            {
+              style: "carbon-card",
+              code: "02 / PROJECT",
+              badge: "Ready",
+              title: "November 1st Commemoration",
+              desc: "An interactive visual heritage site honoring the 1954 Revolution with chronological clarity.",
+              footLeft: "STORYTELLING UI",
+              footRight: "Click for next ↻"
+            },
+            {
+              style: "",
+              code: "03 / UPCOMING",
+              badge: "Soon",
+              title: "Project #3 — In Progress",
+              desc: "A new full-stack product currently under active build at FATCH Lab focused on speed and interactive craft.",
+              footLeft: "FULL-STACK LAB",
+              footRight: "Click for next ↻"
+            }
+          ]
+        },
+        work: {
+          title: "Selected Work & Builds",
+          sub: "Two completed projects with interactive 3D dual-device previews, plus a third build currently in progress.",
+          statusDone: "Completed",
+          statusSoon: "In Progress",
+          btnDetails: "Details",
+          btnLive: "Preview",
+          btnAsk: "Ask on WhatsApp",
+          btnSimilar: "Request Similar Build on WhatsApp",
+          noUrl: "Live preview URL coming soon — request a quick demo via WhatsApp.",
+          challengeTitle: "THE CHALLENGE",
+          solutionTitle: "ENGINEERING SOLUTION",
+          items: [
+            {
+              id: "englishPlatform",
+              code: "PRJ-01",
+              stageClass: "stage-english",
+              winTitle: "High School English Hub",
+              winSub: "Units • Vocabulary • Exam Prep",
+              phoneText: "EDU\nMOBILE",
+              title: "High School English Platform",
+              desc: "An interactive study hub built for high school students to navigate English units, vocabulary, and revision drills effortlessly on any device.",
+              challenge: "Scattered revision notes and heavy legacy study websites that perform poorly on smartphones.",
+              solution: "Engineered an instant-load interface with structured units and comfortable reading contrast.",
+              tags: ["HTML5", "CSS3", "JavaScript", "EdTech"]
+            },
+            {
+              id: "novemberFirst",
+              code: "PRJ-02",
+              stageClass: "stage-november",
+              winTitle: "1st November 1954",
+              winSub: "Visual Heritage & Timeline",
+              phoneText: "1954\nARCHIVE",
+              title: "November 1st Commemoration",
+              desc: "A digital heritage and visual storytelling site honoring November 1st, 1954 through a structured timeline and crisp responsive craft.",
+              challenge: "Presenting national historical memory in a contemporary interactive format while preserving dignity.",
+              solution: "Designed a chronological storytelling flow with restrained motion and sharp visual hierarchy.",
+              tags: ["HTML5", "CSS3 Motion", "Storytelling", "Responsive"]
+            }
+          ],
+          upcoming: {
+            code: "PRJ-03",
+            title: "Project #3 — Under Construction",
+            desc: "Currently building a new full-stack web experience at FATCH Lab centered on clean architecture and speed. Launching soon.",
+            bpLabel: "IN DEVELOPMENT",
+            tags: ["Full-Stack", "3D Motion", "Coming Soon"]
+          }
+        },
+        services: {
+          title: "Services & Delivery",
+          sub: "A direct, structured workflow engineered to ship a reliable digital product aligned with your goals.",
+          items: [
+            { num: "01", title: "Full-Stack Websites & Platforms", desc: "Building portfolio websites, educational hubs, and web applications with fast, maintainable code.", foot: "WEB & FULL-STACK" },
+            { num: "02", title: "Swiss UI & 3D Interactions", desc: "Distinctive visual direction free from generic templates, paired with smooth 3D depth and AR/EN support.", foot: "SWISS UI & 3D" },
+            { num: "03", title: "Custom Tools & Integrations", desc: "Creating practical web dashboards, smart intake forms, and direct WhatsApp client workflows.", foot: "CUSTOM TOOLS" },
+            { num: "04", title: "Fast Launch & Clean Handover", desc: "From initial scoping to live deployment, delivered clean and easy to maintain or extend.", foot: "LAUNCH READY" }
+          ]
+        },
+        stack: {
+          title: "FATCH Technical Pillars",
+          sub: "Hover or tap any card to flip it 180° in 3D space and inspect the exact toolkit behind each layer.",
+          flipHint: "Flip card ↻",
+          backHint: "Core Toolkit",
+          cards: [
+            {
+              title: "Frontend & Interactive 3D",
+              desc: "Fast, responsive interfaces with lightweight 3D motion and instant RTL/LTR bilingual mirroring.",
+              backTitle: "Frontend & Motion Stack",
+              pills: ["HTML5", "CSS3 3D", "JavaScript ES6+", "Canvas API", "React", "RTL / LTR"]
+            },
+            {
+              title: "Backend & Data Systems",
+              desc: "Clean API design and structured database architecture built for stability and growth.",
+              backTitle: "Backend & Data Layer",
+              pills: ["Node.js", "Express", "REST APIs", "PostgreSQL", "Supabase", "Clean Code"]
+            },
+            {
+              title: "Tools, Hosting & Automation",
+              desc: "Modern deployment pipelines paired with automated client messaging and workflow utilities.",
+              backTitle: "Tools & Deployment",
+              pills: ["Git & GitHub", "VS Code", "WhatsApp API", "Vercel / Render", "Performance"]
+            }
+          ]
+        },
+        contact: {
+          title: "Ready to launch your next build?",
+          desc: "Fill in the quick brief beside this panel — it formats your details cleanly and opens WhatsApp directly.",
+          waSub: "Instant direct messaging",
+          greeting: "Hello Abdelmonem, I saw the FATCH portfolio and would like to discuss a project."
+        },
+        form: {
+          typeLabel: "Select Project Type",
+          types: ["Portfolio / Brand Site", "Educational Platform", "Full-Stack Web App", "Custom Digital Tool"],
+          nameLabel: "Full Name",
+          namePh: "e.g. Daniel Reid",
+          timeLabel: "Timeline or Budget (Optional)",
+          timePh: "e.g. Within 2 weeks",
+          detailsLabel: "Project Brief",
+          detailsPh: "Briefly describe your idea and key features needed...",
+          submit: "Send Request via WhatsApp",
+          toast: "Message formatted — opening WhatsApp..."
+        },
+        footer: { copy: "© {year} Abdelmonem — FATCH. All rights reserved." }
+      }
+    };
+
+    /* ========================================================================
+       3. APP STATE & UTILITIES
+       ======================================================================== */
+    let lang = localStorage.getItem("fatch_swiss_lang") || "ar";
+    let theme = localStorage.getItem("fatch_swiss_theme") || "light";
+    let activeDeckIdx = 0;
+    let selectedTypeIdx = 0;
+
+    const byPath = (obj, path) => path.split(".").reduce((acc, k) => acc && acc[k], obj);
+
+    function waLink(msg) {
+      const num = String(SITE_CONFIG.whatsappNumber || "").replace(/[^\d]/g, "");
+      const enc = encodeURIComponent(msg);
+      return num ? `https://wa.me/${num}?text=${enc}` : `https://wa.me/?text=${enc}`;
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    /* ========================================================================
+       4. 3D TOPOGRAPHIC WAVE RIBBON CANVAS (SUBTLE, HIGH-FPS)
+       ======================================================================== */
+    class WaveMesh3D {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.time = 0;
+        this.mx = 0;
+        this.my = 0;
+        this.visible = true;
+        this.readStyle();
+        this.resize();
+        this.bind();
+        this.loop();
+      }
+
+      readStyle() {
+        const s = getComputedStyle(document.documentElement);
+        this.strokeMain = s.getPropertyValue("--wave-stroke").trim();
+        this.strokeAlt = s.getPropertyValue("--wave-accent").trim();
+      }
+
+      resize() {
+        const parent = this.canvas.parentElement;
+        const r = parent.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = r.width || window.innerWidth;
+        this.h = r.height || 640;
+        this.canvas.width = this.w * dpr;
+        this.canvas.height = this.h * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      bind() {
+        window.addEventListener("resize", () => this.resize());
+        window.addEventListener("mousemove", (e) => {
+          this.mx = (e.clientX / window.innerWidth - 0.5) * 0.6;
+          this.my = (e.clientY / window.innerHeight - 0.5) * 0.4;
+        }, { passive: true });
+
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver((e) => { this.visible = e[0].isIntersecting; }, { threshold: 0.05 })
+            .observe(this.canvas.parentElement);
+        }
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.w, this.h);
+
+        const rows = 15;
+        const cols = 28;
+        const fov = 420;
+
+        for (let r = 0; r < rows; r++) {
+          ctx.beginPath();
+          ctx.strokeStyle = r % 3 === 0 ? this.strokeMain : this.strokeAlt;
+          ctx.lineWidth = r % 3 === 0 ? 1.25 : 0.85;
+
+          const zBase = (r - rows / 2) * 34 + 260;
+          for (let c = 0; c <= cols; c++) {
+            const u = c / cols;
+            const xWorld = (u - 0.5) * this.w * 1.45;
+            const wave =
+              Math.sin(u * 5.2 + this.time + r * 0.35) * 26 +
+              Math.cos(u * 2.8 - this.time * 0.7 + r * 0.25) * 18;
+            const yWorld = wave + 125 + this.my * 70;
+            const zWorld = zBase + this.mx * 40;
+
+            const scale = fov / (fov + zWorld);
+            const sx = this.w / 2 + xWorld * scale;
+            const sy = this.h / 2 + yWorld * scale;
+
+            if (c === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+      }
+
+      loop() {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (this.visible && !document.hidden) {
+          if (!reduced) this.time += 0.015;
+          this.draw();
+        }
+        requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    const wave3D = new WaveMesh3D(document.getElementById("waveCanvas"));
+
+    /* ========================================================================
+       5. INTERACTIVE 3D SPATIAL DECK IN HERO
+       ======================================================================== */
+    function renderHeroDeck() {
+      const stage = document.getElementById("deckStage");
+      const dots = document.getElementById("deckDots");
+      const cards = DATA[lang].hero.deck;
+
+      stage.innerHTML = cards.map((card, i) => {
+        const pos = (i - activeDeckIdx + cards.length) % cards.length;
+        return `
+          <div class="deck-card ${card.style}" data-pos="${pos}" data-idx="${i}">
+            <div class="deck-card-top">
+              <span>${card.code}</span>
+              <span class="deck-card-badge">${card.badge}</span>
+            </div>
+            <div>
+              <h3 class="deck-card-title">${card.title}</h3>
+              <p class="deck-card-desc">${card.desc}</p>
+            </div>
+            <div class="deck-card-foot">
+              <span>${card.footLeft}</span>
+              <span>${card.footRight}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      dots.innerHTML = cards.map((_, i) => `<span class="${i === activeDeckIdx ? "active" : ""}"></span>`).join("");
+
+      stage.querySelectorAll(".deck-card").forEach((el) => {
+        el.addEventListener("click", () => {
+          activeDeckIdx = (activeDeckIdx + 1) % cards.length;
+          updateDeckPositions();
+        });
+      });
+    }
+
+    function updateDeckPositions() {
+      const cards = document.querySelectorAll("#deckStage .deck-card");
+      const total = cards.length;
+      cards.forEach((card, i) => {
+        const pos = (i - activeDeckIdx + total) % total;
+        card.setAttribute("data-pos", pos);
+      });
+      document.querySelectorAll("#deckDots span").forEach((dot, i) => {
+        dot.classList.toggle("active", i === activeDeckIdx);
+      });
+    }
+
+    // Subtle Mouse 3D Parallax on Hero Deck
+    const deckViewport = document.getElementById("deckViewport");
+    const deckStage = document.getElementById("deckStage");
+    if (window.matchMedia("(pointer: fine)").matches) {
+      deckViewport.addEventListener("mousemove", (e) => {
+        const r = deckViewport.getBoundingClientRect();
+        const rx = -((e.clientY - r.top) / r.height - 0.5) * 14;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 16;
+        deckStage.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      });
+      deckViewport.addEventListener("mouseleave", () => {
+        deckStage.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+
+    /* ========================================================================
+       6. PROJECTS, SERVICES, 3D FLIP CARDS & FORM RENDERERS
+       ======================================================================== */
+    function renderProjects() {
+      const grid = document.getElementById("projectsGrid");
+      const w = DATA[lang].work;
+      const pct = Math.min(100, Math.max(0, SITE_CONFIG.projects.upcomingProgress));
+
+      const builtHtml = w.items.map((p) => {
+        const liveUrl = SITE_CONFIG.projects[p.id]?.liveUrl || "#";
+        const hasLive = liveUrl !== "#";
+
+        return `
+          <article class="proj-cell">
+            <div class="device-stage ${p.stageClass}">
+              <div class="device-3d-group">
+                <div class="browser-win">
+                  <div>
+                    <div class="win-dots"><span></span><span></span><span></span></div>
+                    <div class="win-title">${p.winTitle}</div>
+                    <div class="win-sub">${p.winSub}</div>
+                  </div>
+                  <div class="win-bars"><span></span><span></span><span></span></div>
+                </div>
+                <div class="phone-float">
+                  <div class="phone-pill"></div>
+                  <div class="phone-mini-title">${p.phoneText.replace("\n", "<br/>")}</div>
+                  <div class="phone-mini-btn"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="proj-body">
+              <div>
+                <div class="proj-meta">
+                  <span>${p.code}</span>
+                  <span class="proj-pill">${w.statusDone}</span>
+                </div>
+                <h3 class="proj-name">${p.title}</h3>
+                <p class="proj-desc">${p.desc}</p>
+                <div class="proj-tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+              </div>
+
+              <div class="proj-foot">
+                <button type="button" class="btn-mini fill" data-drawer="${p.id}">${w.btnDetails}</button>
+                <a href="${hasLive ? liveUrl : "#work"}" ${hasLive ? 'target="_blank" rel="noopener"' : 'data-nourl="1"'} class="btn-mini ghost">
+                  ${w.btnLive} ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const soonMsg = lang === "ar"
+        ? "مرحباً عبد المنعم، لدي اهتمام بالمشروع الثالث القادم في FATCH."
+        : "Hello Abdelmonem, I'm interested in the upcoming Project #3 at FATCH.";
+
+      const upcomingHtml = `
+        <article class="proj-cell">
+          <div class="device-stage stage-upcoming">
+            <div class="blueprint-box">
+              <div class="mono" style="font-size:0.7rem;color:var(--ink-3);">${w.upcoming.bpLabel}</div>
+              <div class="bp-pct">${pct}%</div>
+              <div class="mono" style="font-size:0.72rem;font-weight:600;">FATCH LAB // v1.0</div>
+              <div class="bp-track"><span style="width:${pct}%"></span></div>
+            </div>
+          </div>
+
+          <div class="proj-body">
+            <div>
+              <div class="proj-meta">
+                <span>${w.upcoming.code}</span>
+                <span class="proj-pill soon">${w.statusSoon}</span>
+              </div>
+              <h3 class="proj-name">${w.upcoming.title}</h3>
+              <p class="proj-desc">${w.upcoming.desc}</p>
+              <div class="proj-tags">${w.upcoming.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+            </div>
+
+            <div class="proj-foot">
+              <a href="${waLink(soonMsg)}" target="_blank" rel="noopener" class="btn-mini ghost" style="width:100%;">
+                ${w.btnAsk}
+                <svg class="flip-rtl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+
+      grid.innerHTML = builtHtml + upcomingHtml;
+
+      grid.querySelectorAll("[data-drawer]").forEach((btn) => {
+        btn.addEventListener("click", () => openDrawer(btn.dataset.drawer));
+      });
+      grid.querySelectorAll("[data-nourl]").forEach((a) => {
+        a.addEventListener("click", (e) => { e.preventDefault(); showToast(w.noUrl); });
+      });
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = DATA[lang].services.items.map((s) => `
+        <article class="srv-tile">
+          <div>
+            <div class="srv-num">
+              <span>${s.num}</span>
+              <span>↗</span>
+            </div>
+            <h3 class="srv-title">${s.title}</h3>
+            <p class="srv-desc">${s.desc}</p>
+          </div>
+          <div class="srv-foot">${s.foot}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderFlipCards() {
+      const grid = document.getElementById("flipGrid");
+      const st = DATA[lang].stack;
+      const icons = [
+        `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+        `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>`,
+        `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`
+      ];
+
+      grid.innerHTML = st.cards.map((c, idx) => `
+        <div class="flip-card" tabindex="0">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="flip-icon">${icons[idx]}</div>
+              <div>
+                <h3 style="font-size:1.22rem;font-weight:800;margin-bottom:0.45rem;">${c.title}</h3>
+                <p style="font-size:0.9rem;color:var(--ink-2);">${c.desc}</p>
+              </div>
+              <div class="flip-hint">
+                <span>0${idx + 1} // LAYER</span>
+                <span style="color:var(--cobalt);font-weight:700;">${st.flipHint}</span>
+              </div>
+            </div>
+
+            <div class="flip-face flip-back">
+              <div class="mono" style="font-size:0.74rem;color:var(--cobalt);">${st.backHint}</div>
+              <div>
+                <h3 style="font-size:1.15rem;font-weight:700;">${c.backTitle}</h3>
+                <div class="back-pills">
+                  ${c.pills.map((p) => `<span>${p}</span>`).join("")}
+                </div>
+              </div>
+              <div class="mono" style="font-size:0.72rem;opacity:0.65;">FATCH // ARCHITECTURE</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // Tap-to-flip support for touch devices
+      grid.querySelectorAll(".flip-card").forEach((card) => {
+        card.addEventListener("click", () => card.classList.toggle("flipped"));
+      });
+    }
+
+    function renderFormChoices() {
+      const wrap = document.getElementById("typeChoices");
+      wrap.innerHTML = DATA[lang].form.types.map((t, i) => `
+        <button type="button" class="choice-btn ${i === selectedTypeIdx ? "active" : ""}" data-idx="${i}">${t}</button>
+      `).join("");
+
+      wrap.querySelectorAll(".choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedTypeIdx = Number(btn.dataset.idx);
+          renderFormChoices();
+        });
+      });
+    }
+
+    /* ========================================================================
+       7. SLIDE-OVER PROJECT DRAWER
+       ======================================================================== */
+    function openDrawer(id) {
+      const w = DATA[lang].work;
+      const item = w.items.find((p) => p.id === id);
+      if (!item) return;
+
+      const ask = lang === "ar"
+        ? `مرحباً عبد المنعم، اطّلعت على تفاصيل "${item.title}" في FATCH وأرغب في طلب مشروع مشابه.`
+        : `Hello Abdelmonem, I reviewed "${item.title}" on FATCH and would like to request a similar project.`;
+
+      document.getElementById("drawerCode").textContent = `FATCH // ${item.code}`;
+      document.getElementById("drawerContent").innerHTML = `
+        <span class="proj-pill" style="display:inline-block;margin-bottom:0.85rem;">${w.statusDone}</span>
+        <h3 style="font-size:1.6rem;font-weight:900;line-height:1.25;margin-bottom:0.75rem;">${item.title}</h3>
+        <p style="color:var(--ink-2);font-size:0.95rem;">${item.desc}</p>
+
+        <div class="drawer-points">
+          <div class="drawer-point">
+            <h4>01 // ${w.challengeTitle}</h4>
+            <p>${item.challenge}</p>
+          </div>
+          <div class="drawer-point">
+            <h4>02 // ${w.solutionTitle}</h4>
+            <p>${item.solution}</p>
+          </div>
+        </div>
+
+        <div class="proj-tags">${item.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+      `;
+
+      document.getElementById("drawerFooter").innerHTML = `
+        <a href="${waLink(ask)}" target="_blank" rel="noopener" class="btn-cobalt" style="width:100%;justify-content:center;">
+          <span>${w.btnSimilar}</span>
+          <svg class="flip-rtl" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      `;
+
+      document.getElementById("drawerBackdrop").classList.add("open");
+      document.getElementById("sideDrawer").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.getElementById("sideDrawer").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    /* ========================================================================
+       8. THEME, LANGUAGE & EVENT WIRING
+       ======================================================================== */
+    function applyTheme(next) {
+      theme = next;
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("fatch_swiss_theme", theme);
+      document.getElementById("iconSun").style.display = theme === "dark" ? "block" : "none";
+      document.getElementById("iconMoon").style.display = theme === "light" ? "block" : "none";
+      wave3D.readStyle();
+    }
+
+    function applyLang(next) {
+      lang = next;
+      localStorage.setItem("fatch_swiss_lang", lang);
+      const d = DATA[lang];
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "ع";
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        let v = byPath(d, el.dataset.i18n);
+        if (typeof v === "string") {
+          v = v.replace("{year}", new Date().getFullYear());
+          if (v.includes("<strong>")) el.innerHTML = v;
+          else el.textContent = v;
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const v = byPath(d, el.dataset.i18nPlaceholder);
+        if (typeof v === "string") el.placeholder = v;
+      });
+
+      document.getElementById("directWaCard").href = waLink(d.contact.greeting);
+
+      renderHeroDeck();
+      renderProjects();
+      renderServices();
+      renderFlipCards();
+      renderFormChoices();
+    }
+
+    // WhatsApp Form Submission
+    document.getElementById("waForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = DATA[lang].form;
+      const name = document.getElementById("cName").value.trim();
+      const time = document.getElementById("cTime").value.trim();
+      const details = document.getElementById("cDetails").value.trim();
+      const type = f.types[selectedTypeIdx];
+
+      const msg = lang === "ar"
+        ? [
+            "مرحباً عبد المنعم (FATCH)",
+            `الاسم: ${name}`,
+            `نوع المشروع: ${type}`,
+            time ? `الموعد / الميزانية: ${time}` : null,
+            `التفاصيل:\n${details}`
+          ].filter(Boolean).join("\n\n")
+        : [
+            "Hello Abdelmonem (FATCH)",
+            `Name: ${name}`,
+            `Project Type: ${type}`,
+            time ? `Timeline / Budget: ${time}` : null,
+            `Details:\n${details}`
+          ].filter(Boolean).join("\n\n");
+
+      showToast(f.toast);
+      window.open(waLink(msg), "_blank", "noopener");
+    });
+
+    // Deck Controls
+    document.getElementById("deckNext").addEventListener("click", () => {
+      activeDeckIdx = (activeDeckIdx + 1) % DATA[lang].hero.deck.length;
+      updateDeckPositions();
+    });
+    document.getElementById("deckPrev").addEventListener("click", () => {
+      const len = DATA[lang].hero.deck.length;
+      activeDeckIdx = (activeDeckIdx - 1 + len) % len;
+      updateDeckPositions();
+    });
+
+    // Nav Controls
+    document.getElementById("langBtn").addEventListener("click", () => applyLang(lang === "ar" ? "en" : "ar"));
+    document.getElementById("themeBtn").addEventListener("click", () => applyTheme(theme === "light" ? "dark" : "light"));
+
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => mobileDrawer.classList.toggle("open"));
+    mobileDrawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => mobileDrawer.classList.remove("open")));
+
+    // Drawer Close
+    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+    // Side Rail Scroll Spy
+    if ("IntersectionObserver" in window) {
+      const spy = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const id = e.target.id;
+            document.querySelectorAll("#railNav a").forEach((a) => {
+              a.classList.toggle("active", a.dataset.nav === id);
+            });
+          }
+        });
+      }, { rootMargin: "-35% 0px -50% 0px" });
+      ["top", "work", "services", "stack", "contact"].forEach((id) => {
+        const sec = document.getElementById(id);
+        if (sec) spy.observe(sec);
+      });
+    }
+
+    // Boot
+    applyTheme(theme);
+    applyLang(lang);
+  </script>
+</body>
+</html>
